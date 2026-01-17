@@ -152,10 +152,10 @@ public sealed class DestructibleBlockLayer : IBlockAccessor
         // Clear all damage tracking for new pile
         _blockCurrentHitPoints.Clear();
         
-        // Pile dimensions: 6 width (X) × 4 height (Y) × 10 depth (Z)
+        // Pile dimensions: 6 width (X) × 3 height (Y) × 10 depth (Z)
         for (int x = 0; x < 6; x++)
         {
-            for (int y = 0; y < 4; y++)
+            for (int y = 0; y < 3; y++)
             {
                 for (int z = 0; z < 10; z++)
                 {
