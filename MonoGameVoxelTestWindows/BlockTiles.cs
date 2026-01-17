@@ -36,8 +36,8 @@ public static class BlockTiles
     {
         (0, 0) => new Color(95, 168, 60),   // GrassTop - bright green
         (1, 0) => new Color(115, 140, 70),  // GrassSide - olive green
-        (2, 0) => new Color(139, 111, 71),  // Dirt - brown
-        (2, 1) => new Color(128, 128, 128), // Stone - gray
+        (2, 0) => new Color(101, 67, 33),   // Dirt - darker earthy brown
+        (2, 1) => new Color(112, 128, 144), // Stone - blue-gray granite
         (0, 1) => new Color(100, 180, 255), // CrystalBlue - bright blue
         (1, 1) => new Color(255, 80, 80),   // CrystalRed - bright red
         (0, 2) => new Color(80, 255, 120),  // CrystalGreen - bright green

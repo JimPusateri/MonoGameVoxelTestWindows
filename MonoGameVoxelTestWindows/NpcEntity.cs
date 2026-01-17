@@ -31,7 +31,7 @@ public class NpcEntity
     /// <summary>
     /// Gets or sets the mining strength (damage dealt per hit to blocks).
     /// </summary>
-    public int Strength { get; set; } = 1;
+    public int Strength { get; set; } = 2;
     
     /// <summary>
     /// Gets or sets the current strength upgrade level.

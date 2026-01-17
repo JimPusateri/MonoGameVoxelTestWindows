@@ -17,9 +17,9 @@ public static class BlockProperties
     {
         return blockType switch
         {
-            BlockType.CrystalBlue => 1,
-            BlockType.CrystalRed => 2,
-            BlockType.CrystalGreen => 4,
+            BlockType.CrystalBlue => 3,
+            BlockType.CrystalRed => 5,
+            BlockType.CrystalGreen => 10,
             _ => throw new ArgumentException($"Block type {blockType} does not have hit points defined.", nameof(blockType))
         };
     }

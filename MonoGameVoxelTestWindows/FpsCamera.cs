@@ -7,7 +7,7 @@ namespace MonoGameVoxelTestWindows;
 
 public sealed class FpsCamera
 {
-    public Vector3 Position = new(-5, 24, -6);
+    public Vector3 Position = new(-7, 24, -13);
     public float Yaw = -(float)Math.PI/6*11;
     public float Pitch = -(float)Math.PI/6;
 
