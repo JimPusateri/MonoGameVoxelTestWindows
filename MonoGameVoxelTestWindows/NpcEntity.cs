@@ -37,6 +37,16 @@ public class NpcEntity
     /// Gets or sets the current strength upgrade level.
     /// </summary>
     public int StrengthLevel { get; set; } = 1;
+    
+    /// <summary>
+    /// Gets or sets the mining speed (time in seconds between hits).
+    /// </summary>
+    public float MiningSpeed { get; set; } = 0.5f;
+    
+    /// <summary>
+    /// Timer tracking time since last mining hit.
+    /// </summary>
+    public float TimeSinceLastHit { get; set; } = 0f;
 
     public NpcEntity(Model model, Vector3 position, float rotation, float scale, Vector3 modelOffset)
     {

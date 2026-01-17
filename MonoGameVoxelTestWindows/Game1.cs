@@ -424,31 +424,40 @@ public class Game1 : Game
                     // Check if close enough to destroy (X,Z distance only)
                     if (distanceXZ <= npc.DestroyRange)
                     {
-                        // Apply damage to the block
-                        var blockType = _destructibleLayer.GetBlock(npc.TargetBlock.Value.X, npc.TargetBlock.Value.Y, npc.TargetBlock.Value.Z);
-                        Vector3 blockPosition = new Vector3(npc.TargetBlock.Value.X, npc.TargetBlock.Value.Y, npc.TargetBlock.Value.Z);
+                        // Update mining timer
+                        npc.TimeSinceLastHit += deltaTime;
                         
-                        bool blockDestroyed = _destructibleLayer.DestroyBlock(blockPosition, npc.Strength);
-                        
-                        if (blockDestroyed)
+                        // Only apply damage when timer exceeds mining speed interval
+                        if (npc.TimeSinceLastHit >= npc.MiningSpeed)
                         {
-                            // Block fully destroyed, add to NPC's collected blocks
-                            npc.CollectedBlocks.Add(blockType);
-                            MarkChunkDirtyAt(npc.TargetBlock.Value.X, npc.TargetBlock.Value.Y, npc.TargetBlock.Value.Z);
-
-                            // Clear target to find next block
-                            npc.TargetBlock = null;
-
-                            // Check if all blocks destroyed
-                            if (_destructibleLayer.Count == 0 && !_respawnTimer.HasValue)
+                            npc.TimeSinceLastHit = 0f; // Reset timer
+                            
+                            // Apply damage to the block
+                            var blockType = _destructibleLayer.GetBlock(npc.TargetBlock.Value.X, npc.TargetBlock.Value.Y, npc.TargetBlock.Value.Z);
+                            Vector3 blockPosition = new Vector3(npc.TargetBlock.Value.X, npc.TargetBlock.Value.Y, npc.TargetBlock.Value.Z);
+                            
+                            bool blockDestroyed = _destructibleLayer.DestroyBlock(blockPosition, npc.Strength);
+                            
+                            if (blockDestroyed)
                             {
-                                _respawnTimer = gameTime.TotalGameTime.TotalSeconds + RespawnDelay;
+                                // Block fully destroyed, add to NPC's collected blocks
+                                npc.CollectedBlocks.Add(blockType);
+                                MarkChunkDirtyAt(npc.TargetBlock.Value.X, npc.TargetBlock.Value.Y, npc.TargetBlock.Value.Z);
+
+                                // Clear target to find next block
+                                npc.TargetBlock = null;
+
+                                // Check if all blocks destroyed
+                                if (_destructibleLayer.Count == 0 && !_respawnTimer.HasValue)
+                                {
+                                    _respawnTimer = gameTime.TotalGameTime.TotalSeconds + RespawnDelay;
+                                }
                             }
-                        }
-                        else
-                        {
-                            // Block damaged but not destroyed - continue attacking same block
-                            MarkChunkDirtyAt(npc.TargetBlock.Value.X, npc.TargetBlock.Value.Y, npc.TargetBlock.Value.Z);
+                            else
+                            {
+                                // Block damaged but not destroyed - continue attacking same block
+                                MarkChunkDirtyAt(npc.TargetBlock.Value.X, npc.TargetBlock.Value.Y, npc.TargetBlock.Value.Z);
+                            }
                         }
                     }
                     else
@@ -549,8 +558,35 @@ public class Game1 : Game
                         effect.LightingEnabled = true;
                         effect.EnableDefaultLighting();
                         
-                        // Apply damage tinting (white -> dark gray)
-                        effect.DiffuseColor = Vector3.Lerp(Vector3.One, new Vector3(0.5f), damagePercent);
+                        // Get block-specific color from BlockTiles
+                        Color blockColor = BlockTiles.GetTileColor(0, 0); // Default
+                        switch (instance.Type)
+                        {
+                            case BlockType.Dirt:
+                                blockColor = BlockTiles.GetTileColor(2, 0); // Dirt
+                                break;
+                            case BlockType.Stone:
+                                blockColor = BlockTiles.GetTileColor(2, 1); // Stone
+                                break;
+                            case BlockType.Grass:
+                                blockColor = BlockTiles.GetTileColor(0, 0); // GrassTop
+                                break;
+                            case BlockType.CrystalBlue:
+                                blockColor = BlockTiles.GetTileColor(0, 1); // CrystalBlue
+                                break;
+                            case BlockType.CrystalRed:
+                                blockColor = BlockTiles.GetTileColor(1, 1); // CrystalRed
+                                break;
+                            case BlockType.CrystalGreen:
+                                blockColor = BlockTiles.GetTileColor(0, 2); // CrystalGreen
+                                break;
+                        }
+                        
+                        // Convert block color to Vector3 (0-1 range)
+                        Vector3 baseColor = new Vector3(blockColor.R / 255f, blockColor.G / 255f, blockColor.B / 255f);
+                        
+                        // Apply damage tinting (base color -> darker version)
+                        effect.DiffuseColor = Vector3.Lerp(baseColor, baseColor * 0.5f, damagePercent);
                     }
                     mesh.Draw();
                 }
@@ -573,6 +609,11 @@ public class Game1 : Game
                     {
                         foreach (BasicEffect effect in mesh.Effects)
                         {
+                            // Save original texture to restore later
+                            var originalTexture = effect.Texture;
+                            var originalLightingEnabled = effect.LightingEnabled;
+                            var originalDiffuseColor = effect.DiffuseColor;
+                            
                             float scale = _blockModelScales[instance.Type];
                             Vector3 offset = _blockModelOffsets[instance.Type];
                             Vector3 cellCenter = new Vector3(0.5f, 0.5f, 0.5f);
@@ -587,8 +628,14 @@ public class Game1 : Game
                             effect.Texture = _crackTextures[crackIndex];
                             effect.LightingEnabled = false;
                             effect.DiffuseColor = Vector3.One; // Full white for crack texture
+                            
+                            mesh.Draw();
+                            
+                            // Restore original effect properties
+                            effect.Texture = originalTexture;
+                            effect.LightingEnabled = originalLightingEnabled;
+                            effect.DiffuseColor = originalDiffuseColor;
                         }
-                        mesh.Draw();
                     }
                     
                     // Restore render states
