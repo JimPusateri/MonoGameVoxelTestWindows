@@ -4,9 +4,13 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace MonoGameVoxelTestWindows;
 
-public sealed class TextureAtlas
+/// <summary>
+/// Provides texture atlas functionality for mapping tiles to UV coordinates.
+/// Implements IDisposable to manage the programmatically created texture resource.
+/// </summary>
+public sealed class TextureAtlas : IDisposable
 {
-    public Texture2D Texture { get; }
+    public Texture2D Texture { get; private set; }
     public int TileSizePx { get; }
 
     private readonly float _invW;
@@ -84,6 +88,14 @@ public sealed class TextureAtlas
         
         texture.SetData(pixels);
         return new TextureAtlas(texture, tileSizePx, insetPx: 0f);
+    }
+
+    /// <summary>
+    /// Disposes the programmatically created texture resource.
+    /// </summary>
+    public void Dispose()
+    {
+        Texture?.Dispose();
     }
 
 }
