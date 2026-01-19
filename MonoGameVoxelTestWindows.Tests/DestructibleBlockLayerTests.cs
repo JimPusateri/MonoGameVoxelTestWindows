@@ -1,5 +1,7 @@
 using Xunit;
-using MonoGameVoxelTestWindows;
+using MonoGameVoxelTestWindows.Blocks;
+using MonoGameVoxelTestWindows.Infrastructure;
+using MonoGameVoxelTestWindows.World;
 
 namespace MonoGameVoxelTestWindows.Tests;
 

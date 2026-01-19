@@ -1,5 +1,6 @@
 using System;
 using Microsoft.Xna.Framework;
+using MonoGameVoxelTestWindows.Blocks;
 using Xunit;
 
 namespace MonoGameVoxelTestWindows.Tests;
