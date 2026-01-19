@@ -12,15 +12,15 @@ public class BlockDestructionSystem
     private readonly ChunkManager _chunkManager;
     private readonly DestructibleBlockLayer _destructibleLayer;
     private readonly Inventory _inventory;
-    private readonly Dictionary<BlockType, float> _blockModelScales;
-    private readonly Dictionary<BlockType, Vector3> _blockModelOffsets;
+    private readonly IReadOnlyDictionary<BlockType, float> _blockModelScales;
+    private readonly IReadOnlyDictionary<BlockType, Vector3> _blockModelOffsets;
 
     public BlockDestructionSystem(
         ChunkManager chunkManager, 
         DestructibleBlockLayer destructibleLayer, 
         Inventory inventory,
-        Dictionary<BlockType, float> blockModelScales,
-        Dictionary<BlockType, Vector3> blockModelOffsets)
+        IReadOnlyDictionary<BlockType, float> blockModelScales,
+        IReadOnlyDictionary<BlockType, Vector3> blockModelOffsets)
     {
         _chunkManager = chunkManager;
         _destructibleLayer = destructibleLayer;
