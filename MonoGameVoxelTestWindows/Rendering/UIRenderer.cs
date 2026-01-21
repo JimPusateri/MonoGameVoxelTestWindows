@@ -128,8 +128,8 @@ public sealed class UIRenderer : IUIRenderer
         if (_npcs.Count == 0) return;
         var miner = _npcs[0];
 
-        int strengthCost = NpcEntity.GetUpgradeCost(miner.StrengthLevel);
-        int storageCost = NpcEntity.GetUpgradeCost(miner.StorageLevel);
+        string strengthCostDisplay = NpcEntity.GetUpgradeCostDisplay(miner.StrengthLevel);
+        string storageCostDisplay = NpcEntity.GetUpgradeCostDisplay(miner.StorageLevel);
 
         string statsText =
             $"=== MINER STATS ===\n" +
@@ -138,8 +138,8 @@ public sealed class UIRenderer : IUIRenderer
             $"Difficulty: {_destructibleLayer.DifficultyMultiplier:F2}x\n" +
             $"\n" +
             $"=== UPGRADES ===\n" +
-            $"[1] Strength [{strengthCost} Blue]\n" +
-            $"[2] Storage [{storageCost} Blue]\n" +
+            $"[1] Strength [{strengthCostDisplay}]\n" +
+            $"[2] Storage [{storageCostDisplay}]\n" +
             $"\n" +
             $"=== CONVERT ===\n" +
             $"[3] Blue->Red (100:1)\n" +
@@ -151,8 +151,8 @@ public sealed class UIRenderer : IUIRenderer
         _contentLoader.SpriteBatch.DrawString(_contentLoader.DebugFont, statsText, new Vector2(10, 620), Color.White);
 
         // Draw clickable buttons
-        DrawButton(GetUpgradeStrengthButtonRect(), $"Upgrade Strength [{strengthCost}]", Color.DarkBlue);
-        DrawButton(GetUpgradeStorageButtonRect(), $"Upgrade Storage [{storageCost}]", Color.DarkGreen);
+        DrawButton(GetUpgradeStrengthButtonRect(), $"Upgrade Strength [{strengthCostDisplay}]", Color.DarkBlue);
+        DrawButton(GetUpgradeStorageButtonRect(), $"Upgrade Storage [{storageCostDisplay}]", Color.DarkGreen);
         DrawButton(GetConvertBlueToRedButtonRect(), "Blue->Red (100:1)", Color.DarkCyan);
         DrawButton(GetConvertRedToGreenButtonRect(), "Red->Green (100:1)", Color.DarkMagenta);
 

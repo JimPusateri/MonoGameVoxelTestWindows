@@ -84,7 +84,7 @@ public class NpcEntity
         
         int cost = GetUpgradeCost(StrengthLevel);
         
-        if (inventory.TryConsumeBlocks(BlockType.CrystalBlue, cost))
+        if (inventory.TryConsumeMultiCurrency(cost))
         {
             Strength++;
             StrengthLevel++;
@@ -106,7 +106,7 @@ public class NpcEntity
         
         int cost = GetUpgradeCost(StorageLevel);
         
-        if (inventory.TryConsumeBlocks(BlockType.CrystalBlue, cost))
+        if (inventory.TryConsumeMultiCurrency(cost))
         {
             StorageCapacity += 5;
             StorageLevel++;
@@ -114,5 +114,16 @@ public class NpcEntity
         }
         
         return false;
+    }
+    
+    /// <summary>
+    /// Gets the formatted cost display string for an upgrade at the specified level.
+    /// </summary>
+    /// <param name="level">The current level (before upgrade).</param>
+    /// <returns>A formatted cost string (e.g., "15 B", "1.50 R", "123.45 G").</returns>
+    public static string GetUpgradeCostDisplay(int level)
+    {
+        int cost = GetUpgradeCost(level);
+        return CurrencyFormatter.FormatCost(cost);
     }
 }
