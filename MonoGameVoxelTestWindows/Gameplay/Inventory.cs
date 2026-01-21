@@ -98,4 +98,83 @@ public class Inventory
         
         return batches;
     }
+    
+    /// <summary>
+    /// Calculates the total wealth in base Blue crystals across all currency types.
+    /// Conversion: 1 Red = 100 Blue, 1 Green = 10,000 Blue.
+    /// </summary>
+    /// <returns>The total wealth in Blue crystal equivalents.</returns>
+    public int GetTotalWealthInBlue()
+    {
+        return GetCount(BlockType.CrystalBlue) +
+               GetCount(BlockType.CrystalRed) * 100 +
+               GetCount(BlockType.CrystalGreen) * 10000;
+    }
+    
+    /// <summary>
+    /// Checks if the player can afford a cost, considering all currency types.
+    /// </summary>
+    /// <param name="costInBlue">The cost in base Blue crystals.</param>
+    /// <returns>True if total wealth is sufficient; otherwise false.</returns>
+    public bool CanAffordMultiCurrency(int costInBlue)
+    {
+        if (costInBlue < 0)
+            throw new ArgumentException("Cost cannot be negative.", nameof(costInBlue));
+        
+        return GetTotalWealthInBlue() >= costInBlue;
+    }
+    
+    /// <summary>
+    /// Attempts to consume currency to pay a cost, using multi-currency logic.
+    /// Automatically breaks down higher denominations if needed to make change.
+    /// </summary>
+    /// <param name="costInBlue">The cost to pay in base Blue crystals.</param>
+    /// <returns>True if payment succeeded; false if insufficient funds.</returns>
+    public bool TryConsumeMultiCurrency(int costInBlue)
+    {
+        if (costInBlue < 0)
+            throw new ArgumentException("Cost cannot be negative.", nameof(costInBlue));
+        
+        if (!CanAffordMultiCurrency(costInBlue))
+            return false;
+        
+        int remaining = costInBlue;
+        
+        // Pay with Green first (10,000 Blue each)
+        int greenToUse = Math.Min(remaining / 10000, GetCount(BlockType.CrystalGreen));
+        _blockCounts[BlockType.CrystalGreen] -= greenToUse;
+        remaining -= greenToUse * 10000;
+        
+        // Pay with Red (100 Blue each)
+        int redToUse = Math.Min(remaining / 100, GetCount(BlockType.CrystalRed));
+        _blockCounts[BlockType.CrystalRed] -= redToUse;
+        remaining -= redToUse * 100;
+        
+        // Pay with Blue
+        if (remaining <= GetCount(BlockType.CrystalBlue))
+        {
+            _blockCounts[BlockType.CrystalBlue] -= remaining;
+            return true;
+        }
+        
+        // Need to break down a Red into Blue
+        if (GetCount(BlockType.CrystalRed) > 0)
+        {
+            _blockCounts[BlockType.CrystalRed] -= 1;
+            _blockCounts[BlockType.CrystalBlue] += 100 - remaining;
+            return true;
+        }
+        
+        // Need to break down a Green into Red and Blue
+        if (GetCount(BlockType.CrystalGreen) > 0)
+        {
+            _blockCounts[BlockType.CrystalGreen] -= 1;
+            int change = 10000 - remaining;
+            _blockCounts[BlockType.CrystalRed] += change / 100;
+            _blockCounts[BlockType.CrystalBlue] += change % 100;
+            return true;
+        }
+        
+        return false;
+    }
 }
